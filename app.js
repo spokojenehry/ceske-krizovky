@@ -6,6 +6,10 @@
   const grid = document.getElementById("grid");
   const preview = document.getElementById("answer-preview");
   const keyboard = document.getElementById("keyboard");
+  const nativeKeyboardInput = document.getElementById("native-keyboard-input");
+  const touchKeyboardMode = document.getElementById("touch-keyboard-mode");
+  const deviceKeyboardMode = document.getElementById("device-keyboard-mode");
+  let keyboardMode = "touch";
   const clueHelp = document.getElementById("clue-help");
   const alphabet = ["A","Á","B","C","Č","D","Ď","E","É","Ě","F","G","H","CH","I","Í","J","K","L","M","N","Ň","O","Ó","P","Q","R","Ř","S","Š","T","Ť","U","Ú","Ů","V","W","X","Y","Ý","Z","Ž"];
 
@@ -47,6 +51,31 @@
       .filter(item => item.position >= 0);
   }
 
+  function focusNativeKeyboard() {
+    if (keyboardMode !== "device" || !nativeKeyboardInput) return;
+    nativeKeyboardInput.focus({ preventScroll: true });
+  }
+
+  function setKeyboardMode(mode) {
+    keyboardMode = mode === "device" ? "device" : "touch";
+    const useDevice = keyboardMode === "device";
+    keyboard.classList.toggle("is-hidden", useDevice);
+    touchKeyboardMode.classList.toggle("is-active", !useDevice);
+    deviceKeyboardMode.classList.toggle("is-active", useDevice);
+    touchKeyboardMode.setAttribute("aria-pressed", String(!useDevice));
+    deviceKeyboardMode.setAttribute("aria-pressed", String(useDevice));
+    if (useDevice) {
+      // Called directly from the user's button tap so iOS/iPadOS may open its native keyboard.
+      nativeKeyboardInput.value = "";
+      focusNativeKeyboard();
+    } else {
+      nativeKeyboardInput.blur();
+    }
+  }
+
+  touchKeyboardMode.addEventListener("click", () => setKeyboardMode("touch"));
+  deviceKeyboardMode.addEventListener("click", () => setKeyboardMode("device"));
+
   function selectCell(row, col) {
     const matches = entriesForCell(row, col);
     if (!matches.length) return;
@@ -62,6 +91,7 @@
     engine.selectEntry(selected.index);
     engine.activePosition = selected.position;
     render();
+    focusNativeKeyboard();
   }
 
   // Dynamically fit the complete clue into its square, using the real rendered cell size.
@@ -119,6 +149,7 @@
           button.addEventListener("click", () => {
             engine.selectEntry(index);
             render();
+            focusNativeKeyboard();
           });
         } else {
           button.textContent = engine.tokenAt(r, c);
@@ -184,6 +215,11 @@
   let pendingC = false;
   let pendingTimer = null;
   document.addEventListener("keydown", event => {
+    if (!engine) return;
+    const fromNativeInput = event.target === nativeKeyboardInput;
+    if (fromNativeInput && (event.key.length === 1 || event.key === "Backspace" || event.key.startsWith("Arrow"))) {
+      event.preventDefault();
+    }
     if (event.key === "Backspace") {
       event.preventDefault();
       pendingC = false;
@@ -229,6 +265,30 @@
     if (alphabet.includes(key)) {
       engine.setToken(key);
       render();
+      if (fromNativeInput) focusNativeKeyboard();
+    }
+  });
+
+  // Fallback for mobile keyboards that deliver committed text through input/composition events.
+  nativeKeyboardInput.addEventListener("input", () => {
+    const value = nativeKeyboardInput.value;
+    nativeKeyboardInput.value = "";
+    if (!value || !engine) return;
+    const normalized = value.normalize("NFC").toLocaleUpperCase("cs-CZ");
+    const tokens = normalized.match(/CH|[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/gu) || [];
+    tokens.forEach(token => {
+      if (alphabet.includes(token)) engine.setToken(token);
+    });
+    if (tokens.length) render();
+  });
+  nativeKeyboardInput.addEventListener("compositionend", () => {
+    if (nativeKeyboardInput.value) {
+      const committed = nativeKeyboardInput.value;
+      nativeKeyboardInput.value = "";
+      const normalized = committed.normalize("NFC").toLocaleUpperCase("cs-CZ");
+      const tokens = normalized.match(/CH|[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/gu) || [];
+      tokens.forEach(token => { if (alphabet.includes(token)) engine.setToken(token); });
+      if (tokens.length) render();
     }
   });
 
@@ -315,6 +375,7 @@
   }
 
   renderKeyboard();
+  setKeyboardMode("touch");
   document.getElementById("new-puzzle").disabled = true;
   clueHelp.textContent = "Načítám schválený slovník z databáze…";
   loadWordBank().then(count => {
