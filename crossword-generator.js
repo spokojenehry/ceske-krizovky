@@ -212,6 +212,7 @@
       if (!filtered.length) throw new Error("Ve schváleném slovníku nejsou použitelná hesla.");
 
       let best = [];
+      let bestRows = level.size, bestCols = level.size;
       const maxTarget = Math.min(level.max, filtered.length);
       const minTarget = Math.min(level.min, maxTarget);
       const sizes = [level.size, level.size + 4, level.size + 8];
@@ -228,19 +229,23 @@
             const seed = seedPool[attempt % seedPool.length];
             const ordered = [seed, ...shuffle(candidates.filter(item => norm(item.answer) !== norm(seed.answer)))];
             const entries = this.attempt(ordered, size, size);
-            if (entries.length > best.length) best = entries;
+            if (entries.length > best.length) {
+              best = entries;
+              bestRows = size;
+              bestCols = size;
+            }
             if (entries.length >= target) {
               return this.buildPuzzle(entries, size, size, title, difficulty, level.max);
             }
           }
         }
         if (best.length >= target) {
-          return this.buildPuzzle(best, this.rows, this.cols, title, difficulty, level.max);
+          return this.buildPuzzle(best, bestRows, bestCols, title, difficulty, level.max);
         }
       }
 
       if (best.length >= 1) {
-        return this.buildPuzzle(best, this.rows, this.cols, title, difficulty, level.max);
+        return this.buildPuzzle(best, bestRows, bestCols, title, difficulty, level.max);
       }
       throw new Error("Nepodařilo se sestavit křížovku ani ze záložních kombinací.");
     }
