@@ -69,8 +69,8 @@
       return !requireCross || crosses > 0;
     }
 
-    place(board, item, tokens, r, c, direction, id) {
-      if (!this.canPlace(board, tokens, r, c, direction, true)) return null;
+    place(board, item, tokens, r, c, direction, id, requireCross = true) {
+      if (!this.canPlace(board, tokens, r, c, direction, requireCross)) return null;
       const clueCell = direction === "right" ? [r, c - 1] : [r - 1, c];
       const cells = tokens.map((token, i) => [
         r + (direction === "down" ? i : 0),
@@ -119,7 +119,7 @@
       if (!seedTokens.length || seedTokens.length > cols - 2) return entries;
       const row = Math.floor(rows / 2);
       const col = Math.max(1, Math.floor((cols - seedTokens.length) / 2));
-      const first = this.place(board, seed, seedTokens, row, col, "right", "gen-1");
+      const first = this.place(board, seed, seedTokens, row, col, "right", "gen-1", false);
       if (!first) return entries;
       entries.push(first);
 
