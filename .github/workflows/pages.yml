@@ -31,6 +31,7 @@ jobs:
           node --check puzzle-data.js
           node --check word-bank.js
           node --check editor/editor.js
+          node --test tests/generator.test.js
       - name: Prepare public site
         run: |
           mkdir _site
