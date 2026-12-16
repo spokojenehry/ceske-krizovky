@@ -17,10 +17,10 @@ function addEntry(){
  if(!clue||!tokens.length){setStatus("Vyplň nápovědu i odpověď.");return;}
  const dr=direction==="down"?1:0,dc=direction==="right"?1:0,cr=direction==="right"?r:r-1,cc=direction==="right"?c-1:c;
  if(cr<0||cc<0||cr>=rows||cc>=cols){setStatus("Před prvním písmenem musí být místo pro nápovědu.");return;}
- const board=new Map();entries.forEach(e=>e.cells.forEach(([y,x],i)=>board.set(y+","+x,e.answer[i])));
+ const board=new Map(),clueCells=new Set();entries.forEach(e=>{e.cells.forEach(([y,x],i)=>board.set(y+","+x,e.answer[i]));clueCells.add(e.clueCell.join(","));});
  if(board.has(cr+","+cc)){setStatus("Políčko pro nápovědu už obsahuje písmeno.");return;}
  const cells=[];
- for(let i=0;i<tokens.length;i++){const y=r+dr*i,x=c+dc*i;if(y<0||x<0||y>=rows||x>=cols){setStatus("Odpověď se nevejde do mřížky.");return;}const key=y+","+x;if(board.has(key)&&board.get(key)!==tokens[i]){setStatus("Průsečík "+(y+1)+"/"+(x+1)+" má jiné písmeno.");return;}cells.push([y,x]);}
+ for(let i=0;i<tokens.length;i++){const y=r+dr*i,x=c+dc*i;if(y<0||x<0||y>=rows||x>=cols){setStatus("Odpověď se nevejde do mřížky.");return;}const key=y+","+x;if(clueCells.has(key)){setStatus("Odpověď nemůže procházet přes nápovědní políčko.");return;}if(board.has(key)&&board.get(key)!==tokens[i]){setStatus("Průsečík "+(y+1)+"/"+(x+1)+" má jiné písmeno.");return;}cells.push([y,x]);}
  if(entries.some(e=>e.clueCell[0]===cr&&e.clueCell[1]===cc)){setStatus("Na tomto místě už je nápověda.");return;}
  entries.push({id:"manual-"+(entries.length+1),clue,hint:"",direction,clueCell:[cr,cc],cells,answer:tokens});build();setStatus("Heslo přidáno.",true);$("clue").value="";$("answer").value="";
 }
