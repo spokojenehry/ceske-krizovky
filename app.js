@@ -57,7 +57,16 @@
           button.setAttribute("aria-hidden", "true");
         } else if (type === "C") {
           const entry = puzzle.entries[index];
-          button.textContent = entry.clue + " " + (entry.direction === "right" ? "→" : "↓");
+          const clueText = document.createElement("span");
+          clueText.className = "clue-text";
+          clueText.textContent = entry.clue;
+          const arrow = document.createElement("span");
+          arrow.className = "clue-arrow-cell";
+          arrow.textContent = entry.direction === "right" ? "→" : "↓";
+          const clueLength = Array.from(entry.clue).length;
+          if (clueLength > 34) button.classList.add("clue-long");
+          else if (clueLength > 23) button.classList.add("clue-medium");
+          button.append(clueText, arrow);
           button.setAttribute("aria-label", "Nápověda: " + entry.clue);
           button.addEventListener("click", () => {
             engine.selectEntry(index);
