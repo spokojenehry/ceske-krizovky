@@ -56,20 +56,11 @@ h1,h2{font-family:'Space Grotesk',sans-serif;letter-spacing:-1.5px}h1{font-size:
   .crossword-grid{max-width:620px}
 }
 
-/* Clue cells: keep text readable and visibly contained on narrow mobile grids. */
-.cell.clue{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:normal;overflow:hidden;font-size:9px;line-height:1.02;padding:2px;letter-spacing:-.1px}
-.cell.clue .clue-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;flex:1 1 auto;width:100%;min-width:0;min-height:0;max-height:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
-.cell.clue .clue-arrow-cell{display:block;flex:0 0 9px;font-size:11px;line-height:9px}
-.cell.clue.clue-medium{font-size:7.5px;letter-spacing:-.2px}
-.cell.clue.clue-long{font-size:6.5px;letter-spacing:-.25px}
+/* Clue text is sized by app.js against the actual rendered cell dimensions. */
+.cell.clue{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:normal;overflow:hidden;padding:2px;text-align:center}
+.cell.clue .clue-text{display:block;flex:1 1 auto;width:100%;min-width:0;min-height:0;overflow:visible;overflow-wrap:anywhere;word-break:normal;hyphens:auto;font-size:9px;line-height:1.04;font-weight:700;letter-spacing:-.2px}
+.cell.clue .clue-arrow-cell{display:block;flex:0 0 10px;font-size:10px;line-height:10px}
 @media(max-width:800px){
-  .cell.clue{font-size:8px;line-height:1;padding:1px}
-  .cell.clue .clue-arrow-cell{font-size:10px;flex-basis:9px;line-height:9px}
-  .cell.clue.clue-medium{font-size:7px}
-  .cell.clue.clue-long{font-size:6px}
-}
-@media(max-width:380px){
-  .cell.clue{font-size:7.5px}
-  .cell.clue.clue-medium{font-size:6.5px}
-  .cell.clue.clue-long{font-size:5.8px}
+  .cell.clue{padding:1px;gap:0}
+  .cell.clue .clue-arrow-cell{flex-basis:9px;font-size:9px;line-height:9px}
 }
