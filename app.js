@@ -176,15 +176,30 @@
   });
 
   document.getElementById("check-word").addEventListener("click", () => {
-    const answer = engine.valueFor();
-    const missing = answer.filter(token => !token).length;
-    if (missing > 0) {
-      clueHelp.textContent = "Ještě chybí doplnit " + missing + (missing === 1 ? " políčko." : missing < 5 ? " políčka." : " políček.");
-    } else if (engine.isCorrect()) {
-      clueHelp.textContent = "Správně! Výborně.";
-    } else {
-      clueHelp.textContent = "Odpověď není správná. Zkus to ještě jednou.";
+    let correct = 0;
+    let incomplete = 0;
+    let incorrect = 0;
+
+    engine.entries.forEach(entry => {
+      const answer = engine.valueFor(entry);
+      if (answer.some(token => !token)) {
+        incomplete++;
+      } else if (engine.isCorrect(entry)) {
+        correct++;
+      } else {
+        incorrect++;
+      }
+    });
+
+    if (correct === engine.entries.length) {
+      clueHelp.textContent = "Výborně! Celá křížovka je správně vyřešená.";
+      return;
     }
+
+    const parts = [correct + " / " + engine.entries.length + " slov správně"];
+    if (incomplete) parts.push(incomplete + " " + (incomplete === 1 ? "slovo není dokončené" : incomplete < 5 ? "slova nejsou dokončená" : "slov není dokončených"));
+    if (incorrect) parts.push(incorrect + " " + (incorrect === 1 ? "chybné slovo" : incorrect < 5 ? "chybná slova" : "chybných slov"));
+    clueHelp.textContent = "Kontrola celé křížovky: " + parts.join(", ") + ".";
   });
 
   document.getElementById("next-clue").addEventListener("click", () => nextEntry(1));
