@@ -175,6 +175,19 @@
     render();
   });
 
+  document.getElementById("check-current-word").addEventListener("click", () => {
+    const entry = engine.activeEntry;
+    const answer = engine.valueFor(entry);
+
+    if (answer.some(token => !token)) {
+      clueHelp.textContent = "Slovo „" + entry.clue + "“ ještě není dokončené.";
+    } else if (engine.isCorrect(entry)) {
+      clueHelp.textContent = "Správně! Slovo „" + entry.clue + "“ je vyřešené.";
+    } else {
+      clueHelp.textContent = "Pozor, slovo „" + entry.clue + "“ není správně.";
+    }
+  });
+
   document.getElementById("check-word").addEventListener("click", () => {
     let correct = 0;
     let incomplete = 0;
