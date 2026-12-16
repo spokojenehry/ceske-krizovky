@@ -13,6 +13,7 @@
     engine = new window.CrosswordEngine(puzzle);
     document.getElementById("puzzle-title").textContent = puzzle.title;
     grid.style.setProperty("--cols", puzzle.cols);
+    grid.style.setProperty("--rows", puzzle.rows);
     render();
   }
 
