@@ -78,3 +78,15 @@ h1,h2{font-family:'Space Grotesk',sans-serif;letter-spacing:-1.5px}h1{font-size:
 @media(max-width:380px){
   .difficulty-control select{width:105px;font-size:8px}
 }
+
+/* Keyboard mode switch and native input bridge */
+.keyboard-mode{display:flex;gap:6px;margin:12px 0 9px}
+.keyboard-mode-button{flex:1;min-width:0;padding:9px 8px;border:1px solid #ffffff1a;border-radius:8px;background:#222d43;color:var(--muted);font:700 11px 'DM Sans';cursor:pointer}
+.keyboard-mode-button.is-active{background:#9ef0ce1b;border-color:#9ef0ce70;color:var(--mint)}
+.keyboard.is-hidden{display:none}
+.native-keyboard-input{position:fixed;left:8px;bottom:8px;width:2px;height:2px;padding:0;border:0;opacity:.01;background:transparent;color:transparent;font-size:16px;z-index:-1;caret-color:transparent}
+.native-keyboard-input:focus{outline:none}
+@media(max-width:600px){
+  .keyboard-mode{gap:5px;margin:10px 0 8px}
+  .keyboard-mode-button{padding:10px 5px;font-size:10px}
+}
