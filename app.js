@@ -40,6 +40,30 @@
     render();
   }
 
+  // Dynamically fit the complete clue into its square, using the real rendered cell size.
+  function fitClueCell(button, clueText) {
+    const arrow = button.querySelector(".clue-arrow-cell");
+    if (!arrow) return;
+    const sizes = [];
+    for (let size = 9; size >= 4.25; size -= 0.25) sizes.push(size);
+    for (const size of sizes) {
+      clueText.style.fontSize = size + "px";
+      clueText.style.lineHeight = "1.04";
+      // Force layout so scrollHeight reflects this font size and the actual mobile cell width.
+      if (clueText.scrollHeight <= clueText.clientHeight + 1) return;
+    }
+    clueText.style.fontSize = "4.25px";
+  }
+
+  function fitAllClueCells() {
+    grid.querySelectorAll(".cell.clue").forEach(button => {
+      const clueText = button.querySelector(".clue-text");
+      if (clueText) fitClueCell(button, clueText);
+    });
+  }
+
+  window.addEventListener("resize", () => requestAnimationFrame(fitAllClueCells));
+
   function renderGrid() {
     grid.innerHTML = "";
     const clueMap = new Map(puzzle.entries.map((entry, index) => [entry.clueCell.join(","), index]));
@@ -80,6 +104,10 @@
           button.addEventListener("click", () => selectCell(r, c));
         }
         grid.appendChild(button);
+        if (type === "C") {
+          const clueText = button.querySelector(".clue-text");
+          requestAnimationFrame(() => fitClueCell(button, clueText));
+        }
       }
     }
   }
