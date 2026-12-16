@@ -14,9 +14,9 @@
   };
 
   const LEVELS = {
-    easy: { min: 10, max: 12, size: 17 },
-    medium: { min: 13, max: 15, size: 21 },
-    hard: { min: 16, max: 20, size: 25 }
+    easy: { min: 10, max: 12, size: 15 },
+    medium: { min: 13, max: 15, size: 19 },
+    hard: { min: 16, max: 20, size: 23 }
   };
 
   class CrosswordGenerator {
@@ -215,7 +215,7 @@
       let bestRows = level.size, bestCols = level.size;
       const maxTarget = Math.min(level.max, filtered.length);
       const minTarget = Math.min(level.min, maxTarget);
-      const sizes = [level.size, level.size + 4, level.size + 8];
+      const sizes = [level.size, level.size + 2, level.size + 4];
 
       // Try the requested range first, then gracefully lower the target.
       for (let target = maxTarget; target >= Math.min(minTarget, 2); target--) {
@@ -244,7 +244,7 @@
         }
       }
 
-      if (best.length >= 1) {
+      if (best.length >= 2) {
         return this.buildPuzzle(best, bestRows, bestCols, title, difficulty, level.max);
       }
       throw new Error("Nepodařilo se sestavit křížovku ani ze záložních kombinací.");
