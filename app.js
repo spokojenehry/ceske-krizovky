@@ -35,7 +35,7 @@
     document.getElementById("clue-arrow").textContent=entry.direction==="right"?"→":"↓";
     document.getElementById("clue-help").textContent=entry.hint||"Doplň správnou odpověď.";
     preview.innerHTML="";
-    entry.value.forEach((token,index)=>{const span=document.createElement("span");span.className="preview-cell"+(index===engine.activePosition?" current":"");span.textContent=token;preview.appendChild(span);});
+    engine.valueFor(entry).forEach((token,index)=>{const span=document.createElement("span");span.className="preview-cell"+(index===engine.activePosition?" current":"");span.textContent=token;preview.appendChild(span);});
     document.getElementById("progress").textContent=engine.completedCount+" / "+engine.entries.length;
   }
   function renderKeyboard(){
@@ -59,7 +59,7 @@
     if(key==="C"){pendingC=true;pendingTimer=setTimeout(()=>{if(pendingC){pendingC=false;engine.setToken("C");render();}},450);render();return;}
     if(alphabet.includes(key)){engine.setToken(key);render();}
   });
-  document.getElementById("clear-word").addEventListener("click",()=>{engine.activeEntry.value.fill("");engine.activePosition=0;render();});
+  document.getElementById("clear-word").addEventListener("click",()=>{engine.clearEntry();render();});
   document.getElementById("check-word").addEventListener("click",()=>{document.getElementById("clue-help").textContent=engine.isCorrect()?"Správně! Výborně.":"Zatím to nesedí. Zkus to ještě jednou.";});
   document.getElementById("next-clue").addEventListener("click",()=>nextEntry(1));
   document.getElementById("prev-clue").addEventListener("click",()=>nextEntry(-1));
