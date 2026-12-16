@@ -1,23 +1,34 @@
 # České křížovky — Spokojené hry
 
-Samostatná webová hra pro švédské křížovky.
-
-## Spuštění
-Otevři `index.html` v moderním prohlížeči. Pro lokální vývoj lze použít `python -m http.server 8000`.
+Samostatná webová hra pro české švédské křížovky.
 
 ## Struktura
-- `index.html` — vstupní stránka hry
-- `styles.css` — vizuální styl podle portálu Spokojené hry
-- `puzzle-data.js` — definice ukázkové křížovky
-- `crossword-engine.js` — logika a validace definice
-- `app.js` — vykreslení a ovládání
+- `index.html`, `styles.css`, `app.js` — veřejné herní rozhraní.
+- `word-bank.js` — redakčně připravená banka nápověd a odpovědí.
+- `crossword-generator.js` — první automatický generátor propojených mřížek.
+- `crossword-engine.js` — herní stav, průsečíky a validace.
+- `puzzle-data.js` — statická ukázková definice a záložní obsah.
+- `editor/` — lokální ruční editor, exportuje definici křížovky do JSON.
+- `tests/` — automatické testy generátoru a tokenizace CH.
+- `.github/workflows/pages.yml` — kontrola JavaScriptu a nasazení veřejné části na GitHub Pages.
 
-## Stav
-První vývojová verze rozhraní a herního jádra. Obsahuje základní práci s českými znaky a rezervuje token CH jako samostatnou jednotku. Zatím není produkční generátor ani redakční editor.
+## Lokální spuštění
+Otevři `index.html`, případně spusť `python -m http.server 8000` v kořeni projektu.
 
-## Další vývoj
-1. Univerzální model buněk včetně skutečných průsečíků.
-2. Automatický generátor švédských mřížek a validátor.
-3. Ruční redakční editor nad stejným formátem.
-4. Lokální ukládání hostů a cloudové ukládání přihlášených hráčů.
-5. Supabase autentizace, RLS a testy.
+## Automatická tvorba
+Generátor používá pouze redakčně připravenou zásobu hesel. Skládá odpovědi do propojené mřížky, umisťuje nápovědní políčka se směrovými šipkami a ořezává prázdné okraje. Pokud se z daného výběru nepodaří sestavit propojenou mřížku, zobrazí chybu místo neplatné křížovky.
+
+Tokenizace zachází s českým CH jako s jedním políčkem. Průsečíky sdílejí jeden stav písmena, takže správně vyplněné písmeno platí v obou směrech.
+
+## Ruční editor
+Editor v `editor/index.html` slouží zatím lokálně. Umožňuje zadat rozměry, nápovědu, odpověď, směr a souřadnice prvního písmene. Kontroluje rozsah, kolize a shodu písmen v průsečících. Výslednou definici stáhne jako JSON. Není připojený k Supabase a nemá publikační oprávnění.
+
+Veřejný Pages workflow záměrně kopíruje pouze herní soubory; editor ani testy nejsou součástí nasazovaného webu.
+
+## Stav vývoje
+Jde o první funkční prototyp generátoru a lokálního editoru, nikoli o produkční vydání. Ještě chybí:
+1. důkladnější testování rozložení a kvality generovaných křížovek;
+2. plnohodnotný vizuální editor a schvalovací workflow;
+3. ukládání hostů do zařízení a přihlášených hráčů do Supabase;
+4. redakční oprávnění a bezpečné publikování;
+5. přístupnost, mobilní ladění a finální UX.
