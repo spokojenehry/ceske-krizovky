@@ -1,12 +1,36 @@
 (() => {
   let bank = [];
-  const generator = new window.CrosswordGenerator({ rows: 13, cols: 13, targetEntries: 7, maxAttempts: 45 });
+  const generator = new window.CrosswordGenerator({ maxAttempts: 24 });
+  const difficultySelect = document.getElementById("difficulty");
   let puzzle, engine;
   const grid = document.getElementById("grid");
   const preview = document.getElementById("answer-preview");
   const keyboard = document.getElementById("keyboard");
   const clueHelp = document.getElementById("clue-help");
   const alphabet = ["A","Á","B","C","Č","D","Ď","E","É","Ě","F","G","H","CH","I","Í","J","K","L","M","N","Ň","O","Ó","P","Q","R","Ř","S","Š","T","Ť","U","Ú","Ů","V","W","X","Y","Ý","Z","Ž"];
+
+  function createPuzzle(title) {
+    return generator.generate(bank, {
+      title,
+      difficulty: difficultySelect ? difficultySelect.value : "medium"
+    });
+  }
+
+  function showFallbackPuzzle(message) {
+    if (!window.CROSSWORD_PUZZLE) throw new Error(message || "Není dostupná ani záložní křížovka.");
+    const fallback = {
+      ...window.CROSSWORD_PUZZLE,
+      title: "Záložní luštění",
+      entries: window.CROSSWORD_PUZZLE.entries.map(entry => ({
+        ...entry,
+        cells: entry.cells.map(cell => [...cell]),
+        clueCell: [...entry.clueCell],
+        answer: [...entry.answer]
+      }))
+    };
+    startPuzzle(fallback);
+    clueHelp.textContent = message || "Zobrazuji připravenou záložní křížovku.";
+  }
 
   function startPuzzle(nextPuzzle) {
     puzzle = nextPuzzle;
@@ -257,7 +281,7 @@
   document.getElementById("prev-clue").addEventListener("click", () => nextEntry(-1));
   document.getElementById("new-puzzle").addEventListener("click", () => {
     try {
-      startPuzzle(generator.generate(bank, { title: "Nové luštění" }));
+      startPuzzle(createPuzzle("Nové luštění"));
     } catch (error) {
       clueHelp.textContent = error.message;
     }
@@ -295,12 +319,16 @@
   clueHelp.textContent = "Načítám schválený slovník z databáze…";
   loadWordBank().then(count => {
     document.getElementById("new-puzzle").disabled = false;
-    startPuzzle(generator.generate(bank, { title: "První luštění" }));
-    clueHelp.textContent = "Slovník načten ze Supabase: " + count + " hesel.";
+    try {
+      startPuzzle(createPuzzle("První luštění"));
+      clueHelp.textContent = "Slovník načten ze Supabase: " + count + " hesel.";
+    } catch (generationError) {
+      console.error(generationError);
+      showFallbackPuzzle("Automatické sestavení se nepodařilo. Zobrazuji záložní křížovku.");
+    }
   }).catch(error => {
     console.error(error);
-    document.getElementById("puzzle-title").textContent = "Slovník není dostupný";
-    clueHelp.textContent = error.message;
-    document.getElementById("new-puzzle").disabled = true;
+    document.getElementById("new-puzzle").disabled = false;
+    showFallbackPuzzle("Slovník se nepodařilo načíst. Zobrazuji připravenou záložní křížovku.");
   });
 })();
