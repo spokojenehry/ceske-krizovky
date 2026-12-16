@@ -23,7 +23,7 @@ Tokenizace zachází s českým CH jako s jedním políčkem. Průsečíky sdíl
 ## Ruční editor
 Editor v `editor/index.html` slouží zatím lokálně. Umožňuje zadat rozměry, nápovědu, odpověď, směr a souřadnice prvního písmene. Kontroluje rozsah, kolize a shodu písmen v průsečících. Výslednou definici stáhne jako JSON. Není připojený k Supabase a nemá publikační oprávnění.
 
-Veřejný Pages workflow záměrně kopíruje pouze herní soubory; editor ani testy nejsou součástí nasazovaného webu.
+Veřejný Pages workflow záměrně kopíruje pouze herní soubory; editor ani testy nejsou součástí nasazovaného webu. Workflow se pokouší GitHub Pages automaticky povolit při prvním nasazení.
 
 ## Stav vývoje
 Jde o první funkční prototyp generátoru a lokálního editoru, nikoli o produkční vydání. Ještě chybí:
