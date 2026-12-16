@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1422">
+  <meta name="description" content="České křížovky — Spokojené hry">
+  <title>České křížovky — Spokojené hry</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="https://spokojenehry.github.io/herni-portal/"><span class="brand-mark">S</span><span class="brand-name">spokojené<span>hry</span></span></a>
+    <a class="back-link" href="https://spokojenehry.github.io/herni-portal/">← Herní portál</a>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow"><span class="dot"></span> MALÝ SVĚT VELKÉ ZÁBAVY</div>
+      <h1>České <span>křížovky.</span></h1>
+      <p>Protáhni mozkové závity. Vyber nápovědu, doplň písmena a dokonči křížovku.</p>
+    </section>
+    <section class="game-layout">
+      <div class="board-panel">
+        <div class="panel-heading"><div><span class="eyebrow">UKÁZKOVÁ HRA</span><h2 id="puzzle-title">První luštění</h2></div><span class="pill" id="progress">0 / 0</span></div>
+        <div id="grid" class="crossword-grid" role="grid" aria-label="Mřížka křížovky"></div>
+        <div class="board-footer"><button class="secondary-button" id="clear-word">Smazat odpověď</button><button class="secondary-button" id="check-word">Zkontrolovat</button></div>
+      </div>
+      <aside class="clue-panel">
+        <div class="eyebrow">AKTUÁLNÍ NÁPOVĚDA</div><div class="clue-arrow" id="clue-arrow">→</div>
+        <h2 id="clue-text">Vyber políčko s nápovědou</h2><p id="clue-help">Klikni na šipku v mřížce a začni luštit.</p>
+        <div class="answer-preview" id="answer-preview"></div><div class="keyboard" id="keyboard" aria-label="Dotyková klávesnice"></div>
+        <div class="clue-actions"><button class="secondary-button" id="prev-clue">← Předchozí</button><button class="primary-button" id="next-clue">Další nápověda →</button></div>
+      </aside>
+    </section>
+    <p class="prototype-note">Vývojová ukázka • Obsah a herní engine se budou dále rozšiřovat.</p>
+  </main>
+  <script src="puzzle-data.js"></script><script src="crossword-engine.js"></script><script src="app.js"></script>
+</body>
+</html>
