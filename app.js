@@ -240,7 +240,7 @@
     const publishableKey = "sb_publishable_V3Yijo6AesA7doEMMObSqA_iQDlR95z";
     const endpoint = supabaseUrl + "/rest/v1/crossword_words?select=id,answer,clue,hint,category_id&is_active=eq.true&editorial_status=eq.approved&order=answer.asc";
     const response = await fetch(endpoint, {
-      headers: { apikey: publishableKey, Authorization: "Bearer " + publishableKey },
+      headers: { apikey: publishableKey },
       cache: "no-store"
     });
     if (!response.ok) {
