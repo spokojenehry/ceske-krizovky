@@ -1,5 +1,5 @@
 (() => {
-  const bank = window.CROSSWORD_WORD_BANK || [];
+  let bank = [];
   const generator = new window.CrosswordGenerator({ rows: 13, cols: 13, targetEntries: 7, maxAttempts: 45 });
   let puzzle, engine;
   const grid = document.getElementById("grid");
@@ -229,18 +229,50 @@
   document.getElementById("prev-clue").addEventListener("click", () => nextEntry(-1));
   document.getElementById("new-puzzle").addEventListener("click", () => {
     try {
-      const next = generator.generate(bank, { title: "Nové luštění" });
-      startPuzzle(next);
+      startPuzzle(generator.generate(bank, { title: "Nové luštění" }));
     } catch (error) {
       clueHelp.textContent = error.message;
     }
   });
 
-  renderKeyboard();
-  try {
-    startPuzzle(generator.generate(bank, { title: "První luštění" }));
-  } catch (error) {
-    console.error(error);
-    startPuzzle(window.CROSSWORD_PUZZLE);
+  async function loadWordBank() {
+    const supabaseUrl = "https://xxsuvbqsbihelvopzstl.supabase.co";
+    const publishableKey = "sb_publishable_V3Yijo6AesA7doEMMObSqA_iQDlR95z";
+    const endpoint = supabaseUrl + "/rest/v1/crossword_words?select=id,answer,clue,hint,category_id&is_active=eq.true&editorial_status=eq.approved&order=answer.asc";
+    const response = await fetch(endpoint, {
+      headers: { apikey: publishableKey, Authorization: "Bearer " + publishableKey },
+      cache: "no-store"
+    });
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error("Slovník se nepodařilo načíst ze Supabase (" + response.status + "). " + detail.slice(0, 180));
+    }
+    const rows = await response.json();
+    const seen = new Set();
+    bank = rows.filter(row => row.answer && row.clue).map(row => ({
+      id: row.id, answer: row.answer, clue: row.clue, hint: row.hint || "",
+      category: row.category_id || "vseobecne"
+    })).filter(row => {
+      const key = row.answer.normalize("NFC").toLocaleUpperCase("cs-CZ").replace(/\\s+/g, "");
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    if (bank.length < 2) throw new Error("V databázi jsou méně než dvě použitelná schválená hesla.");
+    return bank.length;
   }
+
+  renderKeyboard();
+  document.getElementById("new-puzzle").disabled = true;
+  clueHelp.textContent = "Načítám schválený slovník z databáze…";
+  loadWordBank().then(count => {
+    document.getElementById("new-puzzle").disabled = false;
+    startPuzzle(generator.generate(bank, { title: "První luštění" }));
+    clueHelp.textContent = "Slovník načten ze Supabase: " + count + " hesel.";
+  }).catch(error => {
+    console.error(error);
+    document.getElementById("puzzle-title").textContent = "Slovník není dostupný";
+    clueHelp.textContent = error.message;
+    document.getElementById("new-puzzle").disabled = true;
+  });
 })();
