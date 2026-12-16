@@ -3,7 +3,7 @@
    CH se tokenizuje jako jedno políčko. */
 (() => {
   const norm=s=>String(s??"").normalize("NFC").toLocaleUpperCase("cs-CZ").replace(/\s+/g,"");
-  const tokenize=s=>norm(s).replace(/CH/g,"{CH}").split("").map(t=>t==="{CH}"?"CH":t);
+  const tokenize=s=>norm(s).match(/CH|./gu)||[];
   const shuffle=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;};
   class CrosswordGenerator {
     constructor({rows=13,cols=13,targetEntries=7,maxAttempts=35}={}){this.rows=rows;this.cols=cols;this.targetEntries=targetEntries;this.maxAttempts=maxAttempts;}
