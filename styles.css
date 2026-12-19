@@ -90,3 +90,71 @@ h1,h2{font-family:'Space Grotesk',sans-serif;letter-spacing:-1.5px}h1{font-size:
   .keyboard-mode{gap:5px;margin:10px 0 8px}
   .keyboard-mode-button{padding:10px 5px;font-size:10px}
 }
+
+
+/* SPOKO responsive board-first layout for portrait and landscape screens. */
+html{min-height:100%;}body{min-height:100svh;}
+@media (orientation:landscape) and (max-height:900px){
+ .topbar{height:48px;padding:0 18px;}
+ .shell{padding:8px 18px 12px;max-width:1400px;}
+ .intro{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:8px;}
+ .intro h1{font-size:clamp(24px,4.5vh,42px);margin:2px 0;}
+ .intro p{font-size:10px;margin:0;max-width:360px;line-height:1.35;}
+ .game-layout{grid-template-columns:minmax(0,1fr) minmax(245px,330px);gap:12px;align-items:stretch;}
+ .board-panel,.clue-panel{padding:10px;border-radius:13px;}
+ .panel-heading{margin-bottom:7px;}
+ .panel-heading h2{font-size:16px;margin:2px 0 0;}
+ .eyebrow{font-size:8px;}
+ .pill{padding:5px 7px;font-size:9px;}
+ .heading-actions{gap:5px;}
+ .heading-actions .primary-button{padding:7px 8px;font-size:9px;}
+ .difficulty-control select{padding:7px 18px 7px 6px;font-size:9px;}
+ .crossword-grid{max-height:calc(100dvh - 150px);max-width:100%;width:auto;height:auto;}
+ .board-footer{margin-top:8px;gap:6px;}
+ .board-footer button{padding:7px 8px;font-size:10px;}
+ .clue-panel{position:static;}
+ .clue-arrow{font-size:20px;margin-top:8px;}
+ .clue-panel h2{font-size:17px;margin:4px 0;}
+ .clue-panel p{font-size:10px;margin:4px 0;}
+ .answer-check-row{margin:8px 0;gap:6px;}
+ .preview-cell{height:30px;font-size:13px;}
+ .keyboard-mode{margin:7px 0 5px;}
+ .keyboard-mode-button{padding:6px;font-size:9px;}
+ .keyboard{gap:3px;}
+ .key{min-height:27px;font-size:10px;}
+ .clue-actions{margin-top:8px;gap:6px;}
+ .clue-actions button{padding:7px 8px;font-size:10px;}
+ .prototype-note{display:none;}
+}
+@media (orientation:portrait) and (max-height:850px){
+ .topbar{height:48px;padding:0 14px;}
+ .shell{padding:8px 10px 14px;}
+ .intro{margin-bottom:9px;}
+ .intro h1{font-size:clamp(30px,6vw,44px);margin:5px 0;}
+ .intro p{font-size:11px;margin:0 0 8px;line-height:1.4;}
+ .game-layout{gap:9px;}
+ .board-panel,.clue-panel{padding:10px;border-radius:13px;}
+ .panel-heading{margin-bottom:7px;}
+ .panel-heading h2{font-size:17px;}
+ .crossword-grid{width:min(100%,calc(100dvh - 410px));max-width:100%;}
+ .board-footer{margin-top:8px;}
+ .clue-panel h2{font-size:18px;margin:4px 0;}
+ .clue-arrow{margin-top:6px;font-size:20px;}
+ .answer-check-row{margin:8px 0;}
+ .keyboard-mode{margin:7px 0 5px;}
+ .key{min-height:30px;}
+ .clue-actions{margin-top:8px;}
+ .prototype-note{display:none;}
+}
+@media (max-height:560px) and (orientation:landscape){
+ .shell{padding-top:4px;}
+ .intro{display:none;}
+ .game-layout{grid-template-columns:minmax(0,1fr) 250px;}
+ .crossword-grid{max-height:calc(100dvh - 100px);}
+ .board-footer{margin-top:5px;}
+ .clue-panel p{display:none;}
+ .clue-arrow{margin-top:3px;}
+ .answer-check-row{margin:5px 0;}
+ .keyboard-mode{display:none;}
+ .clue-actions{margin-top:5px;}
+}
