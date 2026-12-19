@@ -223,3 +223,34 @@ html{min-height:100%;}body{min-height:100svh;}
   padding-top:2px;
   background:var(--panel);
 }
+
+
+/* Final footer layout: controls must remain in normal flow after the full grid. */
+.board-panel{
+  display:block;
+  height:auto;
+  min-height:0;
+  overflow:visible;
+}
+.board-panel > #grid.crossword-grid{
+  display:grid;
+  position:relative;
+  flex:none;
+  margin-left:auto;
+  margin-right:auto;
+}
+.board-panel > .board-footer{
+  display:flex;
+  position:static;
+  inset:auto;
+  z-index:auto;
+  clear:both;
+  float:none;
+  transform:none;
+  width:100%;
+  height:auto;
+  min-height:0;
+  margin:12px 0 0;
+  padding:0;
+  background:transparent;
+}
