@@ -36,6 +36,32 @@
     clueHelp.textContent = message || "Zobrazuji připravenou záložní křížovku.";
   }
 
+  function fitCrosswordGrid() {
+    if (!puzzle || !grid) return;
+    const isLandscape = window.matchMedia("(orientation: landscape)").matches;
+    if (!isLandscape) {
+      grid.style.width = "";
+      grid.style.height = "";
+      grid.style.maxWidth = "";
+      return;
+    }
+
+    // Size the grid as one complete rectangle. A block-level width:auto fills
+    // the panel and can override the intended aspect ratio, stretching cells.
+    const availableWidth = Math.max(0, grid.parentElement.clientWidth - 2);
+    const shortViewport = window.innerHeight <= 560;
+    const availableHeight = Math.max(120, window.innerHeight - (shortViewport ? 100 : 150));
+    const cols = Number(puzzle.cols);
+    const rows = Number(puzzle.rows);
+    if (!cols || !rows || !availableWidth) return;
+
+    const width = Math.min(availableWidth, availableHeight * cols / rows);
+    const height = width * rows / cols;
+    grid.style.width = width + "px";
+    grid.style.height = height + "px";
+    grid.style.maxWidth = "none";
+  }
+
   function startPuzzle(nextPuzzle) {
     puzzle = nextPuzzle;
     engine = new window.CrosswordEngine(puzzle);
@@ -116,7 +142,11 @@
     });
   }
 
-  window.addEventListener("resize", () => requestAnimationFrame(fitAllClueCells));
+  window.addEventListener("resize", () => requestAnimationFrame(() => {
+    fitCrosswordGrid();
+    fitAllClueCells();
+  }));
+  window.addEventListener("orientationchange", () => requestAnimationFrame(fitCrosswordGrid));
 
   function renderGrid() {
     grid.innerHTML = "";
@@ -165,6 +195,10 @@
         }
       }
     }
+    requestAnimationFrame(() => {
+      fitCrosswordGrid();
+      fitAllClueCells();
+    });
   }
 
   function render() {
