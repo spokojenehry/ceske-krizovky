@@ -266,3 +266,15 @@ html{min-height:100%;}body{min-height:100svh;}
  .board-column > .board-footer{gap:6px;flex-wrap:wrap;margin-top:10px;}
  .board-column > .board-footer button{flex:1 1 0;}
 }
+
+
+/* Grid panel and action bar are separate, non-overlapping layout regions. */
+.board-column{display:flex;flex-direction:column;align-items:stretch;min-width:0;align-self:start;}
+.board-column > .board-panel{display:block;flex:0 0 auto;min-height:0;overflow:visible;box-sizing:border-box;}
+.board-column > #grid.crossword-grid{position:relative;flex:none;}
+.board-column > .board-footer{display:flex;position:static;inset:auto;z-index:auto;float:none;clear:both;transform:none;flex:0 0 auto;box-sizing:border-box;width:100%;height:auto;min-height:44px;align-items:center;justify-content:space-between;gap:9px;margin:12px 0 0;padding:0;background:transparent;}
+.board-column > .board-footer button{position:relative;flex:0 0 auto;margin:0;}
+@media(max-width:600px){
+ .board-column > .board-footer{gap:6px;flex-wrap:wrap;margin-top:10px;}
+ .board-column > .board-footer button{flex:1 1 0;}
+}
