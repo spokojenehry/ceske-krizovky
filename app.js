@@ -175,9 +175,28 @@
     });
   }
 
+  // Fit each token to its own rendered square, including the two-character CH token.
+  function fitLetterCell(button) {
+    const token = button.querySelector(".letter-token");
+    if (!token) return;
+    const availableWidth = Math.max(0, button.clientWidth - 8);
+    const availableHeight = Math.max(0, button.clientHeight - 8);
+    let size = Math.max(4, Math.min(button.clientWidth, button.clientHeight) * 0.72);
+    token.style.fontSize = size + "px";
+    while (size > 5 && (token.scrollWidth > availableWidth || token.scrollHeight > availableHeight)) {
+      size -= 0.25;
+      token.style.fontSize = size + "px";
+    }
+  }
+
+  function fitAllLetterCells() {
+    grid.querySelectorAll(".cell.letter").forEach(fitLetterCell);
+  }
+
   window.addEventListener("resize", () => requestAnimationFrame(() => {
     fitCrosswordGrid();
     fitAllClueCells();
+    fitAllLetterCells();
   }));
   window.addEventListener("orientationchange", () => requestAnimationFrame(fitCrosswordGrid));
 
@@ -215,7 +234,10 @@
             focusNativeKeyboard();
           });
         } else {
-          button.textContent = engine.tokenAt(r, c);
+          const token = document.createElement("span");
+          token.className = "letter-token";
+          token.textContent = engine.tokenAt(r, c);
+          button.appendChild(token);
           const active = engine.activeEntry.cells.some(([rr, cc]) => rr === r && cc === c);
           if (active) button.classList.add("active");
           button.setAttribute("aria-label", "Vybrat políčko " + (r + 1) + ", " + (c + 1));
@@ -231,6 +253,7 @@
     requestAnimationFrame(() => {
       fitCrosswordGrid();
       fitAllClueCells();
+      fitAllLetterCells();
     });
   }
 
