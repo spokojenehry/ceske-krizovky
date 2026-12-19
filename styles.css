@@ -109,7 +109,7 @@ html{min-height:100%;}body{min-height:100svh;}
  .heading-actions{gap:5px;}
  .heading-actions .primary-button{padding:7px 8px;font-size:9px;}
  .difficulty-control select{padding:7px 18px 7px 6px;font-size:9px;}
- .crossword-grid{max-height:calc(100dvh - 150px);max-width:100%;width:auto;height:auto;}
+ .crossword-grid{height:min(calc(100dvh - 150px),55vw);width:auto;max-height:calc(100dvh - 150px);max-width:100%;aspect-ratio:var(--cols)/var(--rows);}
  .board-footer{margin-top:8px;gap:6px;}
  .board-footer button{padding:7px 8px;font-size:10px;}
  .clue-panel{position:static;}
