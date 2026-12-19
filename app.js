@@ -60,10 +60,16 @@
     const innerWidth = panel.clientWidth
       - parseFloat(panelStyle.paddingLeft || 0)
       - parseFloat(panelStyle.paddingRight || 0);
-    const gridTop = grid.getBoundingClientRect().top;
+    const panelRect = panel.getBoundingClientRect();
+    const gridRect = grid.getBoundingClientRect();
     const footerHeight = footer ? footer.getBoundingClientRect().height : 0;
-    const bottomGap = 18;
-    const availableHeight = Math.max(80, window.innerHeight - gridTop - footerHeight - bottomGap);
+    const paddingBottom = parseFloat(panelStyle.paddingBottom || 0);
+    const bottomGap = 10;
+    // Reserve the footer inside the board panel, not against the viewport.
+    // The previous viewport-based calculation allowed the grid to grow behind
+    // the footer whenever the panel ended above the viewport bottom.
+    const availableHeight = Math.max(0, panelRect.bottom - paddingBottom
+      - footerHeight - bottomGap - gridRect.top);
     const cell = Math.floor(Math.min(innerWidth / cols, availableHeight / rows));
     if (cell < 1) return;
 
