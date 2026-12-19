@@ -46,7 +46,7 @@
 
     const landscape = window.matchMedia("(orientation: landscape)").matches;
     if (!landscape) {
-      for (const property of ["grid-template-columns","grid-template-rows","width","height","max-width"]) {
+      for (const property of ["grid-template-columns","grid-template-rows","width","height","max-width","position"]) {
         grid.style.removeProperty(property);
       }
       panel.style.removeProperty("height");
@@ -58,28 +58,30 @@
     if (!cols || !rows) return;
 
     const panelStyle = getComputedStyle(panel);
-    const panelRect = panel.getBoundingClientRect();
+    const gridStyle = getComputedStyle(grid);
     const gridRect = grid.getBoundingClientRect();
     const footerHeight = footer ? footer.getBoundingClientRect().height : 0;
-    const footerGap = footer ? 12 : 0;
+    const footerGap = footer ? (parseFloat(getComputedStyle(footer).marginTop) || 0) : 0;
     const paddingBottom = parseFloat(panelStyle.paddingBottom) || 0;
-    const borderBottom = parseFloat(panelStyle.borderBottomWidth) || 0;
+    const columnGap = parseFloat(gridStyle.columnGap) || 0;
+    const rowGap = parseFloat(gridStyle.rowGap) || 0;
     const innerWidth = panel.clientWidth
       - (parseFloat(panelStyle.paddingLeft) || 0)
       - (parseFloat(panelStyle.paddingRight) || 0);
 
-    // Reserve the footer as a separate block below the panel. The grid gets
-    // only the remaining viewport height; the panel is then explicitly sized
-    // to contain the complete grid before the footer can begin.
+    // CSS grid gaps consume real space in addition to the cell tracks.
+    // Include every gap in both axes before choosing the square cell size.
     const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
     const availableHeight = Math.max(0,
-      viewportHeight - gridRect.top - footerHeight - footerGap - paddingBottom - borderBottom - 12
+      viewportHeight - gridRect.top - footerHeight - footerGap - paddingBottom - 12
     );
-    const cell = Math.floor(Math.min(innerWidth / cols, availableHeight / rows));
+    const widthForTracks = innerWidth - columnGap * (cols - 1);
+    const heightForTracks = availableHeight - rowGap * (rows - 1);
+    const cell = Math.floor(Math.min(widthForTracks / cols, heightForTracks / rows));
     if (cell < 1) return;
 
-    const gridWidth = cols * cell;
-    const gridHeight = rows * cell;
+    const gridWidth = cols * cell + columnGap * (cols - 1);
+    const gridHeight = rows * cell + rowGap * (rows - 1);
     grid.style.gridTemplateColumns = `repeat(${cols}, ${cell}px)`;
     grid.style.gridTemplateRows = `repeat(${rows}, ${cell}px)`;
     grid.style.width = gridWidth + "px";
@@ -87,10 +89,10 @@
     grid.style.maxWidth = "none";
     grid.style.position = "relative";
 
-    // Explicitly make the board panel contain every grid row. This avoids
-    // Safari/PWA intrinsic sizing leaving the final rows outside its box.
-    const headingToGrid = gridRect.top - panelRect.top;
-    panel.style.height = Math.ceil(headingToGrid + gridHeight + paddingBottom + borderBottom) + "px";
+    // The grid is a normal-flow child of the panel. Let the panel's natural
+    // height include the complete grid (including gaps and padding); never
+    // manually approximate the panel height in Safari.
+    panel.style.removeProperty("height");
   }
 
   function startPuzzle(nextPuzzle) {
