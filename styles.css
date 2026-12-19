@@ -278,3 +278,8 @@ html{min-height:100%;}body{min-height:100svh;}
  .board-column > .board-footer{gap:6px;flex-wrap:wrap;margin-top:10px;}
  .board-column > .board-footer button{flex:1 1 0;}
 }
+
+ 
+/* Letter tokens are independently measured and fitted inside each square. */
+.cell.letter{overflow:hidden;white-space:nowrap;}
+.cell.letter .letter-token{display:inline-block;width:max-content;max-width:none;line-height:1;white-space:nowrap;overflow:visible;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-.04em;}
