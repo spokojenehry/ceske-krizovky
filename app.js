@@ -175,22 +175,54 @@
     });
   }
 
-  // Fit each token to its own rendered square, including the two-character CH token.
+  // Fit the visible glyph to the real inner box of its own square.
+  // Measure the rendered element (not scrollWidth alone), because Safari can
+  // report stale/oversized scroll metrics for max-content inline children.
   function fitLetterCell(button) {
     const token = button.querySelector(".letter-token");
     if (!token) return;
-    const availableWidth = Math.max(0, button.clientWidth - 8);
-    const availableHeight = Math.max(0, button.clientHeight - 8);
-    let size = Math.max(4, Math.min(button.clientWidth, button.clientHeight) * 0.72);
-    token.style.fontSize = size + "px";
-    while (size > 5 && (token.scrollWidth > availableWidth || token.scrollHeight > availableHeight)) {
-      size -= 0.25;
+
+    token.style.display = "inline-block";
+    token.style.width = "max-content";
+    token.style.maxWidth = "none";
+    token.style.whiteSpace = "nowrap";
+    token.style.lineHeight = "1";
+    token.style.transform = "none";
+
+    const style = getComputedStyle(button);
+    const horizontalInset =
+      (parseFloat(style.borderLeftWidth) || 0) +
+      (parseFloat(style.borderRightWidth) || 0) +
+      (parseFloat(style.paddingLeft) || 0) +
+      (parseFloat(style.paddingRight) || 0) + 4;
+    const verticalInset =
+      (parseFloat(style.borderTopWidth) || 0) +
+      (parseFloat(style.borderBottomWidth) || 0) +
+      (parseFloat(style.paddingTop) || 0) +
+      (parseFloat(style.paddingBottom) || 0) + 4;
+    const availableWidth = Math.max(1, button.clientWidth - horizontalInset);
+    const availableHeight = Math.max(1, button.clientHeight - verticalInset);
+    const base = Math.min(availableWidth, availableHeight);
+    let size = Math.max(4, base * 0.78);
+
+    // Re-measure after each font-size change; this also forces Safari layout.
+    for (let attempt = 0; attempt < 48; attempt++) {
       token.style.fontSize = size + "px";
+      const rect = token.getBoundingClientRect();
+      if (rect.width <= availableWidth && rect.height <= availableHeight) break;
+      size *= 0.88;
     }
+    token.style.fontSize = Math.max(3, size) + "px";
   }
 
   function fitAllLetterCells() {
     grid.querySelectorAll(".cell.letter").forEach(fitLetterCell);
+  }
+
+  // Google/web fonts may finish loading after the first render. Refit letters
+  // once the final font metrics are available, otherwise glyphs can grow past cells.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => requestAnimationFrame(fitAllLetterCells));
   }
 
   window.addEventListener("resize", () => requestAnimationFrame(() => {
