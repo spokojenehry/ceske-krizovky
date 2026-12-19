@@ -219,6 +219,12 @@
     grid.querySelectorAll(".cell.letter").forEach(fitLetterCell);
   }
 
+  // Google/web fonts may finish loading after the first render. Refit letters
+  // once the final font metrics are available, otherwise glyphs can grow past cells.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => requestAnimationFrame(fitAllLetterCells));
+  }
+
   window.addEventListener("resize", () => requestAnimationFrame(() => {
     fitCrosswordGrid();
     fitAllClueCells();
