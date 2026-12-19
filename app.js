@@ -38,46 +38,59 @@
 
   function fitCrosswordGrid() {
     if (!puzzle || !grid) return;
+
+    const panel = grid.parentElement;
+    const column = panel && panel.parentElement;
+    const footer = column && column.querySelector(":scope > .board-footer");
+    if (!panel || !column) return;
+
     const landscape = window.matchMedia("(orientation: landscape)").matches;
     if (!landscape) {
-      grid.style.removeProperty("grid-template-columns");
-      grid.style.removeProperty("grid-template-rows");
-      grid.style.removeProperty("width");
-      grid.style.removeProperty("height");
-      grid.style.removeProperty("max-width");
+      for (const property of ["grid-template-columns","grid-template-rows","width","height","max-width"]) {
+        grid.style.removeProperty(property);
+      }
+      panel.style.removeProperty("height");
       return;
     }
 
-    // Use fixed square tracks. Do not rely on fractional grid tracks or
-    // aspect-ratio to make each crossword cell square on iPad Safari.
     const cols = Number(puzzle.cols);
     const rows = Number(puzzle.rows);
-    const panel = grid.parentElement;
-    const footer = panel.querySelector(".board-footer");
-    if (!cols || !rows || !panel) return;
+    if (!cols || !rows) return;
 
     const panelStyle = getComputedStyle(panel);
-    const innerWidth = panel.clientWidth
-      - parseFloat(panelStyle.paddingLeft || 0)
-      - parseFloat(panelStyle.paddingRight || 0);
     const panelRect = panel.getBoundingClientRect();
     const gridRect = grid.getBoundingClientRect();
     const footerHeight = footer ? footer.getBoundingClientRect().height : 0;
-    const paddingBottom = parseFloat(panelStyle.paddingBottom || 0);
-    const bottomGap = 10;
-    // Reserve the footer inside the board panel, not against the viewport.
-    // The previous viewport-based calculation allowed the grid to grow behind
-    // the footer whenever the panel ended above the viewport bottom.
-    const availableHeight = Math.max(0, panelRect.bottom - paddingBottom
-      - footerHeight - bottomGap - gridRect.top);
+    const footerGap = footer ? 12 : 0;
+    const paddingBottom = parseFloat(panelStyle.paddingBottom) || 0;
+    const borderBottom = parseFloat(panelStyle.borderBottomWidth) || 0;
+    const innerWidth = panel.clientWidth
+      - (parseFloat(panelStyle.paddingLeft) || 0)
+      - (parseFloat(panelStyle.paddingRight) || 0);
+
+    // Reserve the footer as a separate block below the panel. The grid gets
+    // only the remaining viewport height; the panel is then explicitly sized
+    // to contain the complete grid before the footer can begin.
+    const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+    const availableHeight = Math.max(0,
+      viewportHeight - gridRect.top - footerHeight - footerGap - paddingBottom - borderBottom - 12
+    );
     const cell = Math.floor(Math.min(innerWidth / cols, availableHeight / rows));
     if (cell < 1) return;
 
+    const gridWidth = cols * cell;
+    const gridHeight = rows * cell;
     grid.style.gridTemplateColumns = `repeat(${cols}, ${cell}px)`;
     grid.style.gridTemplateRows = `repeat(${rows}, ${cell}px)`;
-    grid.style.width = (cols * cell) + "px";
-    grid.style.height = (rows * cell) + "px";
+    grid.style.width = gridWidth + "px";
+    grid.style.height = gridHeight + "px";
     grid.style.maxWidth = "none";
+    grid.style.position = "relative";
+
+    // Explicitly make the board panel contain every grid row. This avoids
+    // Safari/PWA intrinsic sizing leaving the final rows outside its box.
+    const headingToGrid = gridRect.top - panelRect.top;
+    panel.style.height = Math.ceil(headingToGrid + gridHeight + paddingBottom + borderBottom) + "px";
   }
 
   function startPuzzle(nextPuzzle) {
