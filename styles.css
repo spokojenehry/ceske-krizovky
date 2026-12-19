@@ -254,3 +254,15 @@ html{min-height:100%;}body{min-height:100svh;}
   padding:0;
   background:transparent;
 }
+
+
+/* The action bar is a sibling of the board panel, never part of its grid area. */
+.game-layout{align-items:start;}
+.board-column{display:flex;flex-direction:column;align-items:stretch;min-width:0;align-self:start;}
+.board-column > .board-panel{height:auto;min-height:0;align-self:stretch;overflow:visible;}
+.board-column > .board-footer{display:flex;position:static;inset:auto;z-index:auto;float:none;transform:none;flex:0 0 auto;width:100%;height:auto;min-height:0;box-sizing:border-box;justify-content:space-between;gap:9px;margin:12px 0 0;padding:0;background:transparent;}
+.board-column > .board-footer button{flex:0 0 auto;}
+@media(max-width:600px){
+ .board-column > .board-footer{gap:6px;flex-wrap:wrap;margin-top:10px;}
+ .board-column > .board-footer button{flex:1 1 0;}
+}
