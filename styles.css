@@ -198,3 +198,28 @@ html{min-height:100%;}body{min-height:100svh;}
   .cell.clue{grid-template-rows:minmax(0,1fr) 8px;padding:1px;}
   .cell.clue .clue-arrow-cell{height:8px;min-height:8px;line-height:8px;font-size:8px;}
 }
+
+
+/* Keep board controls in normal document flow, strictly after the grid. */
+.board-panel{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  overflow:visible;
+}
+.board-panel > .crossword-grid{
+  position:relative;
+  flex:0 0 auto;
+  order:1;
+}
+.board-panel > .board-footer{
+  position:relative;
+  z-index:5;
+  flex:0 0 auto;
+  order:2;
+  width:100%;
+  box-sizing:border-box;
+  margin-top:12px;
+  padding-top:2px;
+  background:var(--panel);
+}
