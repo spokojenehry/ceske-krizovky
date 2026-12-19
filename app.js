@@ -38,27 +38,39 @@
 
   function fitCrosswordGrid() {
     if (!puzzle || !grid) return;
-    const isLandscape = window.matchMedia("(orientation: landscape)").matches;
-    if (!isLandscape) {
-      grid.style.width = "";
-      grid.style.height = "";
-      grid.style.maxWidth = "";
+    const landscape = window.matchMedia("(orientation: landscape)").matches;
+    if (!landscape) {
+      grid.style.removeProperty("grid-template-columns");
+      grid.style.removeProperty("grid-template-rows");
+      grid.style.removeProperty("width");
+      grid.style.removeProperty("height");
+      grid.style.removeProperty("max-width");
       return;
     }
 
-    // Size the grid as one complete rectangle. A block-level width:auto fills
-    // the panel and can override the intended aspect ratio, stretching cells.
-    const availableWidth = Math.max(0, grid.parentElement.clientWidth - 2);
-    const shortViewport = window.innerHeight <= 560;
-    const availableHeight = Math.max(120, window.innerHeight - (shortViewport ? 100 : 150));
+    // Use fixed square tracks. Do not rely on fractional grid tracks or
+    // aspect-ratio to make each crossword cell square on iPad Safari.
     const cols = Number(puzzle.cols);
     const rows = Number(puzzle.rows);
-    if (!cols || !rows || !availableWidth) return;
+    const panel = grid.parentElement;
+    const footer = panel.querySelector(".board-footer");
+    if (!cols || !rows || !panel) return;
 
-    const width = Math.min(availableWidth, availableHeight * cols / rows);
-    const height = width * rows / cols;
-    grid.style.width = width + "px";
-    grid.style.height = height + "px";
+    const panelStyle = getComputedStyle(panel);
+    const innerWidth = panel.clientWidth
+      - parseFloat(panelStyle.paddingLeft || 0)
+      - parseFloat(panelStyle.paddingRight || 0);
+    const gridTop = grid.getBoundingClientRect().top;
+    const footerHeight = footer ? footer.getBoundingClientRect().height : 0;
+    const bottomGap = 18;
+    const availableHeight = Math.max(80, window.innerHeight - gridTop - footerHeight - bottomGap);
+    const cell = Math.floor(Math.min(innerWidth / cols, availableHeight / rows));
+    if (cell < 1) return;
+
+    grid.style.gridTemplateColumns = `repeat(${cols}, ${cell}px)`;
+    grid.style.gridTemplateRows = `repeat(${rows}, ${cell}px)`;
+    grid.style.width = (cols * cell) + "px";
+    grid.style.height = (rows * cell) + "px";
     grid.style.maxWidth = "none";
   }
 
