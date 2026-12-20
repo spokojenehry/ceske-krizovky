@@ -3,6 +3,7 @@
   const generator = new window.CrosswordGenerator({ maxAttempts: 24 });
   const difficultySelect = document.getElementById("difficulty");
   let puzzle, engine;
+  let validationResults = null;
   const grid = document.getElementById("grid");
   const preview = document.getElementById("answer-preview");
   const keyboard = document.getElementById("keyboard");
@@ -297,9 +298,13 @@
     clueHelp.textContent = entry.hint || "Doplň správnou odpověď.";
     preview.innerHTML = "";
     engine.valueFor(entry).forEach((token, index) => {
-      const span = document.createElement("span");
+      const span = document.createElement("button");
+      span.type = "button";
       span.className = "preview-cell" + (index === engine.activePosition ? " current" : "");
+      if (validationResults && validationResults.has(engine.activeEntryIndex)) span.classList.add(validationResults.get(engine.activeEntryIndex) ? "answer-correct" : "answer-wrong");
       span.textContent = token;
+      span.setAttribute("aria-label", "Písmeno " + (index + 1) + ". Upravit.");
+      span.addEventListener("click", () => { engine.activePosition = index; render(); focusNativeKeyboard(); });
       preview.appendChild(span);
     });
     document.getElementById("progress").textContent = engine.completedCount + " / " + engine.entries.length;
