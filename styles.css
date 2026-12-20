@@ -304,3 +304,7 @@ html{min-height:100%;}body{min-height:100svh;}
 .preview-cell.answer-correct{background:#d8ffed;border-color:#36c98b;color:#123d2b;}
 .preview-cell.answer-wrong{background:#ffe0e8;border-color:#ef6688;color:#6b1730;}
 .preview-cell.current{outline:2px solid var(--mint);outline-offset:1px;}
+
+.answer-outline{position:absolute;z-index:6;box-sizing:border-box;pointer-events:none;border:2px solid;border-radius:6px;background:transparent;}
+.answer-outline.correct{border-color:#36c98b;}
+.answer-outline.wrong{border-color:#ef6688;}
