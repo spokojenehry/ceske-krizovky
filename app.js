@@ -4,6 +4,8 @@
   const difficultySelect = document.getElementById("difficulty");
   let puzzle, engine;
   let validationResults = null;
+  function setAnswerToken(token) { validationResults = null; engine.setToken(token); }
+  function eraseAnswerToken() { validationResults = null; engine.eraseToken(); }
   const grid = document.getElementById("grid");
   const preview = document.getElementById("answer-preview");
   const keyboard = document.getElementById("keyboard");
@@ -319,7 +321,7 @@
       button.className = "key";
       button.textContent = token;
       button.addEventListener("click", () => {
-        engine.setToken(token);
+        setAnswerToken(token);
         render();
       });
       keyboard.appendChild(button);
@@ -329,7 +331,7 @@
     erase.className = "key wide";
     erase.textContent = "⌫ Mazat";
     erase.addEventListener("click", () => {
-      engine.eraseToken();
+      eraseAnswerToken();
       render();
     });
     keyboard.appendChild(erase);
@@ -352,7 +354,7 @@
       event.preventDefault();
       pendingC = false;
       clearTimeout(pendingTimer);
-      engine.eraseToken();
+      eraseAnswerToken();
       render();
       return;
     }
@@ -372,18 +374,18 @@
       clearTimeout(pendingTimer);
       pendingC = false;
       if (key === "H") {
-        engine.setToken("CH");
+        setAnswerToken("CH");
         render();
         return;
       }
-      engine.setToken("C");
+      setAnswerToken("C");
     }
     if (key === "C") {
       pendingC = true;
       pendingTimer = setTimeout(() => {
         if (pendingC) {
           pendingC = false;
-          engine.setToken("C");
+          setAnswerToken("C");
           render();
         }
       }, 450);
@@ -391,7 +393,7 @@
       return;
     }
     if (alphabet.includes(key)) {
-      engine.setToken(key);
+      setAnswerToken(key);
       render();
       if (fromNativeInput) focusNativeKeyboard();
     }
@@ -405,7 +407,7 @@
     const normalized = value.normalize("NFC").toLocaleUpperCase("cs-CZ");
     const tokens = normalized.match(/CH|[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/gu) || [];
     tokens.forEach(token => {
-      if (alphabet.includes(token)) engine.setToken(token);
+      if (alphabet.includes(token)) setAnswerToken(token);
     });
     if (tokens.length) render();
   });
@@ -415,7 +417,7 @@
       nativeKeyboardInput.value = "";
       const normalized = committed.normalize("NFC").toLocaleUpperCase("cs-CZ");
       const tokens = normalized.match(/CH|[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/gu) || [];
-      tokens.forEach(token => { if (alphabet.includes(token)) engine.setToken(token); });
+      tokens.forEach(token => { if (alphabet.includes(token)) setAnswerToken(token); });
       if (tokens.length) render();
     }
   });
