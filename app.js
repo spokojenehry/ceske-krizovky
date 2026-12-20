@@ -3,6 +3,9 @@
   const generator = new window.CrosswordGenerator({ maxAttempts: 24 });
   const difficultySelect = document.getElementById("difficulty");
   let puzzle, engine;
+  let validationResults = null;
+  function setAnswerToken(token) { validationResults = null; engine.setToken(token); }
+  function eraseAnswerToken() { validationResults = null; engine.eraseToken(); }
   const grid = document.getElementById("grid");
   const preview = document.getElementById("answer-preview");
   const keyboard = document.getElementById("keyboard");
@@ -272,6 +275,7 @@
           button.appendChild(token);
           const active = engine.activeEntry.cells.some(([rr, cc]) => rr === r && cc === c);
           if (active) button.classList.add("active");
+          if (validationResults) puzzle.entries.forEach((entry, entryIndex) => { const position = entry.cells.findIndex(([rr, cc]) => rr === r && cc === c); if (position < 0 || !validationResults.has(entryIndex)) return; const status = validationResults.get(entryIndex) ? "correct" : "wrong"; const axis = entry.direction === "right" ? "horizontal" : "vertical"; const edge = position === 0 ? "start" : position === entry.cells.length - 1 ? "end" : "middle"; button.classList.add("answer-" + status, "answer-" + status + "-" + axis + "-" + edge); });
           button.setAttribute("aria-label", "Vybrat políčko " + (r + 1) + ", " + (c + 1));
           button.addEventListener("click", () => selectCell(r, c));
         }
@@ -297,9 +301,13 @@
     clueHelp.textContent = entry.hint || "Doplň správnou odpověď.";
     preview.innerHTML = "";
     engine.valueFor(entry).forEach((token, index) => {
-      const span = document.createElement("span");
+      const span = document.createElement("button");
+      span.type = "button";
       span.className = "preview-cell" + (index === engine.activePosition ? " current" : "");
+      if (validationResults && validationResults.has(engine.activeEntryIndex)) span.classList.add(validationResults.get(engine.activeEntryIndex) ? "answer-correct" : "answer-wrong");
       span.textContent = token;
+      span.setAttribute("aria-label", "Písmeno " + (index + 1) + ". Upravit.");
+      span.addEventListener("click", () => { engine.activePosition = index; render(); focusNativeKeyboard(); });
       preview.appendChild(span);
     });
     document.getElementById("progress").textContent = engine.completedCount + " / " + engine.entries.length;
@@ -313,7 +321,7 @@
       button.className = "key";
       button.textContent = token;
       button.addEventListener("click", () => {
-        engine.setToken(token);
+        setAnswerToken(token);
         render();
       });
       keyboard.appendChild(button);
@@ -323,7 +331,7 @@
     erase.className = "key wide";
     erase.textContent = "⌫ Mazat";
     erase.addEventListener("click", () => {
-      engine.eraseToken();
+      eraseAnswerToken();
       render();
     });
     keyboard.appendChild(erase);
@@ -346,7 +354,7 @@
       event.preventDefault();
       pendingC = false;
       clearTimeout(pendingTimer);
-      engine.eraseToken();
+      eraseAnswerToken();
       render();
       return;
     }
@@ -366,18 +374,18 @@
       clearTimeout(pendingTimer);
       pendingC = false;
       if (key === "H") {
-        engine.setToken("CH");
+        setAnswerToken("CH");
         render();
         return;
       }
-      engine.setToken("C");
+      setAnswerToken("C");
     }
     if (key === "C") {
       pendingC = true;
       pendingTimer = setTimeout(() => {
         if (pendingC) {
           pendingC = false;
-          engine.setToken("C");
+          setAnswerToken("C");
           render();
         }
       }, 450);
@@ -385,7 +393,7 @@
       return;
     }
     if (alphabet.includes(key)) {
-      engine.setToken(key);
+      setAnswerToken(key);
       render();
       if (fromNativeInput) focusNativeKeyboard();
     }
@@ -399,7 +407,7 @@
     const normalized = value.normalize("NFC").toLocaleUpperCase("cs-CZ");
     const tokens = normalized.match(/CH|[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/gu) || [];
     tokens.forEach(token => {
-      if (alphabet.includes(token)) engine.setToken(token);
+      if (alphabet.includes(token)) setAnswerToken(token);
     });
     if (tokens.length) render();
   });
@@ -409,7 +417,7 @@
       nativeKeyboardInput.value = "";
       const normalized = committed.normalize("NFC").toLocaleUpperCase("cs-CZ");
       const tokens = normalized.match(/CH|[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/gu) || [];
-      tokens.forEach(token => { if (alphabet.includes(token)) engine.setToken(token); });
+      tokens.forEach(token => { if (alphabet.includes(token)) setAnswerToken(token); });
       if (tokens.length) render();
     }
   });
@@ -436,17 +444,9 @@
     let correct = 0;
     let incomplete = 0;
     let incorrect = 0;
-
-    engine.entries.forEach(entry => {
-      const answer = engine.valueFor(entry);
-      if (answer.some(token => !token)) {
-        incomplete++;
-      } else if (engine.isCorrect(entry)) {
-        correct++;
-      } else {
-        incorrect++;
-      }
-    });
+    validationResults = new Map();
+    engine.entries.forEach((entry, index) => { const answer = engine.valueFor(entry); const complete = answer.every(Boolean); const isCorrect = complete && engine.isCorrect(entry); validationResults.set(index, isCorrect); if (!complete) incomplete++; else if (isCorrect) correct++; else incorrect++; });
+    render();
 
     if (correct === engine.entries.length) {
       clueHelp.textContent = "Výborně! Celá křížovka je správně vyřešená.";

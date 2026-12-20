@@ -283,3 +283,24 @@ html{min-height:100%;}body{min-height:100svh;}
 /* Letter tokens are independently measured and fitted inside each square. */
 .cell.letter{overflow:hidden;white-space:nowrap;}
 .cell.letter .letter-token{display:inline-block;width:max-content;max-width:none;line-height:1;white-space:nowrap;overflow:visible;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-.04em;}
+
+
+/* Answer validation: color the complete answer path and outline its outer edge. */
+.cell.letter.answer-correct{background:#d8ffed;color:#123d2b;}
+.cell.letter.answer-wrong{background:#ffe0e8;color:#6b1730;}
+.cell.letter.answer-correct-horizontal-start{border-left-color:#36c98b;border-top-color:#36c98b;border-bottom-color:#36c98b;}
+.cell.letter.answer-correct-horizontal-middle{border-top-color:#36c98b;border-bottom-color:#36c98b;}
+.cell.letter.answer-correct-horizontal-end{border-right-color:#36c98b;border-top-color:#36c98b;border-bottom-color:#36c98b;}
+.cell.letter.answer-correct-vertical-start{border-top-color:#36c98b;border-left-color:#36c98b;border-right-color:#36c98b;}
+.cell.letter.answer-correct-vertical-middle{border-left-color:#36c98b;border-right-color:#36c98b;}
+.cell.letter.answer-correct-vertical-end{border-bottom-color:#36c98b;border-left-color:#36c98b;border-right-color:#36c98b;}
+.cell.letter.answer-wrong-horizontal-start{border-left-color:#ef6688;border-top-color:#ef6688;border-bottom-color:#ef6688;}
+.cell.letter.answer-wrong-horizontal-middle{border-top-color:#ef6688;border-bottom-color:#ef6688;}
+.cell.letter.answer-wrong-horizontal-end{border-right-color:#ef6688;border-top-color:#ef6688;border-bottom-color:#ef6688;}
+.cell.letter.answer-wrong-vertical-start{border-top-color:#ef6688;border-left-color:#ef6688;border-right-color:#ef6688;}
+.cell.letter.answer-wrong-vertical-middle{border-left-color:#ef6688;border-right-color:#ef6688;}
+.cell.letter.answer-wrong-vertical-end{border-bottom-color:#ef6688;border-left-color:#ef6688;border-right-color:#ef6688;}
+.preview-cell{border:1px solid #d5d9e4;padding:0;min-width:0;cursor:pointer;}
+.preview-cell.answer-correct{background:#d8ffed;border-color:#36c98b;color:#123d2b;}
+.preview-cell.answer-wrong{background:#ffe0e8;border-color:#ef6688;color:#6b1730;}
+.preview-cell.current{outline:2px solid var(--mint);outline-offset:1px;}
