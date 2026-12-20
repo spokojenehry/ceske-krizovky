@@ -308,3 +308,5 @@ html{min-height:100%;}body{min-height:100svh;}
 .answer-outline{position:absolute;z-index:6;box-sizing:border-box;pointer-events:none;border:2px solid;border-radius:6px;background:transparent;}
 .answer-outline.correct{border-color:#36c98b;}
 .answer-outline.wrong{border-color:#ef6688;}
+
+.crossword-grid{position:relative;}
