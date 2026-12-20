@@ -273,6 +273,7 @@
           button.appendChild(token);
           const active = engine.activeEntry.cells.some(([rr, cc]) => rr === r && cc === c);
           if (active) button.classList.add("active");
+          if (validationResults) puzzle.entries.forEach((entry, entryIndex) => { const position = entry.cells.findIndex(([rr, cc]) => rr === r && cc === c); if (position < 0 || !validationResults.has(entryIndex)) return; const status = validationResults.get(entryIndex) ? "correct" : "wrong"; const axis = entry.direction === "right" ? "horizontal" : "vertical"; const edge = position === 0 ? "start" : position === entry.cells.length - 1 ? "end" : "middle"; button.classList.add("answer-" + status, "answer-" + status + "-" + axis + "-" + edge); });
           button.setAttribute("aria-label", "Vybrat políčko " + (r + 1) + ", " + (c + 1));
           button.addEventListener("click", () => selectCell(r, c));
         }
@@ -441,17 +442,9 @@
     let correct = 0;
     let incomplete = 0;
     let incorrect = 0;
-
-    engine.entries.forEach(entry => {
-      const answer = engine.valueFor(entry);
-      if (answer.some(token => !token)) {
-        incomplete++;
-      } else if (engine.isCorrect(entry)) {
-        correct++;
-      } else {
-        incorrect++;
-      }
-    });
+    validationResults = new Map();
+    engine.entries.forEach((entry, index) => { const answer = engine.valueFor(entry); const complete = answer.every(Boolean); const isCorrect = complete && engine.isCorrect(entry); validationResults.set(index, isCorrect); if (!complete) incomplete++; else if (isCorrect) correct++; else incorrect++; });
+    render();
 
     if (correct === engine.entries.length) {
       clueHelp.textContent = "Výborně! Celá křížovka je správně vyřešená.";
