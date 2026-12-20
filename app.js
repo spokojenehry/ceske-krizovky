@@ -291,20 +291,25 @@
       fitAllClueCells();
       fitAllLetterCells();
       if (validationResults) {
-        const gridRect = grid.getBoundingClientRect();
         puzzle.entries.forEach((entry, index) => {
           if (!validationResults.has(index) || !entry.cells.length) return;
           const first = entry.cells[0], last = entry.cells[entry.cells.length - 1];
           const startCell = grid.children[first[0] * puzzle.cols + first[1]];
           const endCell = grid.children[last[0] * puzzle.cols + last[1]];
           if (!startCell || !endCell) return;
-          const a = startCell.getBoundingClientRect(), b = endCell.getBoundingClientRect();
+          // Use grid-local layout coordinates. getBoundingClientRect() is viewport-relative
+          // and includes visual transforms/scrolling, so mixing it with absolute grid
+          // positioning causes the outlines to drift on iOS Safari.
           const outline = document.createElement("span");
           outline.className = "answer-outline " + (validationResults.get(index) ? "correct" : "wrong");
-          outline.style.left = (Math.min(a.left, b.left) - gridRect.left) + "px";
-          outline.style.top = (Math.min(a.top, b.top) - gridRect.top) + "px";
-          outline.style.width = (entry.direction === "right" ? b.right - a.left : a.width) + "px";
-          outline.style.height = (entry.direction === "down" ? b.bottom - a.top : a.height) + "px";
+          outline.style.left = startCell.offsetLeft + "px";
+          outline.style.top = startCell.offsetTop + "px";
+          outline.style.width = (entry.direction === "right"
+            ? endCell.offsetLeft + endCell.offsetWidth - startCell.offsetLeft
+            : startCell.offsetWidth) + "px";
+          outline.style.height = (entry.direction === "down"
+            ? endCell.offsetTop + endCell.offsetHeight - startCell.offsetTop
+            : startCell.offsetHeight) + "px";
           grid.appendChild(outline);
         });
       }
