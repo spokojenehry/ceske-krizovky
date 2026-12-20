@@ -297,19 +297,23 @@
           const startCell = grid.children[first[0] * puzzle.cols + first[1]];
           const endCell = grid.children[last[0] * puzzle.cols + last[1]];
           if (!startCell || !endCell) return;
-          // Use grid-local layout coordinates. getBoundingClientRect() is viewport-relative
-          // and includes visual transforms/scrolling, so mixing it with absolute grid
-          // positioning causes the outlines to drift on iOS Safari.
+          // Measure every cell and the grid in the same viewport coordinate space,
+          // then convert the differences back to grid-local coordinates. This avoids
+          // Safari's stale/offsetParent-dependent offsetLeft values after scrolling,
+          // visual-viewport changes, and responsive grid resizing.
+          const gridRect = grid.getBoundingClientRect();
+          const startRect = startCell.getBoundingClientRect();
+          const endRect = endCell.getBoundingClientRect();
+          const left = startRect.left - gridRect.left;
+          const top = startRect.top - gridRect.top;
+          const right = entry.direction === "right" ? endRect.right - gridRect.left : startRect.right - gridRect.left;
+          const bottom = entry.direction === "down" ? endRect.bottom - gridRect.top : startRect.bottom - gridRect.top;
           const outline = document.createElement("span");
           outline.className = "answer-outline " + (validationResults.get(index) ? "correct" : "wrong");
-          outline.style.left = startCell.offsetLeft + "px";
-          outline.style.top = startCell.offsetTop + "px";
-          outline.style.width = (entry.direction === "right"
-            ? endCell.offsetLeft + endCell.offsetWidth - startCell.offsetLeft
-            : startCell.offsetWidth) + "px";
-          outline.style.height = (entry.direction === "down"
-            ? endCell.offsetTop + endCell.offsetHeight - startCell.offsetTop
-            : startCell.offsetHeight) + "px";
+          outline.style.left = left + "px";
+          outline.style.top = top + "px";
+          outline.style.width = (right - left) + "px";
+          outline.style.height = (bottom - top) + "px";
           grid.appendChild(outline);
         });
       }
